@@ -2,9 +2,8 @@
 
 A sleek, dark-mode expense tracker. I built this because I wanted a straightforward way to track my spending and see exactly where my money was going, without handing my data over to a third-party app.
 
- **Check out the Live Demo Here:([https://bebkilo-design.github.io/expense-track/])**
-
-   Budget Czar Screenshot:(budget.png)
+🔗 **[Check out the Live Demo Here](https://bebkilo-design.github.io/expense-track/)**
+  ![budget czar's Dashboard](budget.png)
 
 ### What it does
 *   **Live Updates:** The dashboard instantly recalculates your total balance, income, and expenses every time you add or remove a transaction.
