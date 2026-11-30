@@ -412,10 +412,14 @@
                 if (raw) {
                     try {
                         transactions = JSON.parse(raw);
-                        transactions = transactions.filter(t => t && typeof t === 'object');
+                       transactions = transactions.filter(t => t && typeof t === 'object' && Number.isFinite(t.amount));
                         transactions.forEach(t => {
-                            if (!t.id) t.id = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                        });
+    if (!t.date) {
+        const ts = parseInt(String(t.id).split('_')[0], 10);
+        t.date = ts > 1e12 ? new Date(ts).toISOString() : new Date().toISOString();
+    }
+});
+transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
                     } catch (_) {
                         transactions = [];
                     }
@@ -439,6 +443,11 @@
             function formatCurrency(amount) {
                 return '$' + amount.toFixed(2);
             }
+            function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
 
             function getCategoryIcon(cat) {
                 const map = {
@@ -480,20 +489,20 @@
                         const amtCls = isIncome ? 'income-amount' : 'expense-amount';
                         const icon = getCategoryIcon(t.category || 'Other');
                         html += `
-                                <div class="tx-item ${cls}">
-                                    <div class="tx-info">
-                                        <div class="tx-desc">${t.description || 'Unnamed'}</div>
-                                        <div class="tx-meta">
-                                            <span>${icon} ${t.category || 'Other'}</span>
-                                            <span>${new Date(t.id).toLocaleDateString()}</span>
-                                        </div>
-                                    </div>
-                                    <div class="tx-amount ${amtCls}">
-                                        ${sign} ${formatCurrency(t.amount)}
-                                        <button class="delete-btn" data-id="${t.id}" title="Delete">✕</button>
-                                    </div>
-                                </div>
-                            `;
+        <div class="tx-item ${cls}">
+            <div class="tx-info">
+                <div class="tx-desc">${escapeHtml(t.description || 'Unnamed')}</div>
+                <div class="tx-meta">
+                    <span>${icon} ${escapeHtml(t.category || 'Other')}</span>
+                    <span>${new Date(t.date).toLocaleDateString()}</span>
+                </div>
+            </div>
+            <div class="tx-amount ${amtCls}">
+                ${sign} ${formatCurrency(t.amount)}
+                <button class="delete-btn" data-id="${escapeHtml(t.id)}" title="Delete">✕</button>
+            </div>
+        </div>
+    `;
                     });
                     txList.innerHTML = html;
                     txCount.textContent = transactions.length;
@@ -575,6 +584,7 @@
                     amount: parseFloat(amount),
                     type: type,
                     category: category || (type === 'income' ? 'Salary' : 'Other'),
+                     date: new Date().toISOString(),  
                 };
                 transactions.unshift(tx);
                 saveToStorage();
