@@ -4,7 +4,7 @@ A sleek, dark-mode expense tracker. I built this because I wanted a straightforw
 
  **Check out the Live Demo Here:([https://bebkilo-design.github.io/expense-track/])**
 
-   Budget Czar Screenshot:([https://github.com/bebkilo-design/expense-track/issues/2#issue-6693395033])
+   Budget Czar Screenshot:(budget.png)
 
 ### What it does
 *   **Live Updates:** The dashboard instantly recalculates your total balance, income, and expenses every time you add or remove a transaction.
